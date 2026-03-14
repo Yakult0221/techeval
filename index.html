@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Evaluation PWA</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons (optional but nice) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        body {
+            background-color: #330000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            border: 2px solid red;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background-color: red;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .card-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        
+        /* THE MAIN RULE: All buttons are red */
+        .btn-red {
+            background-color: red;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-red:hover {
+            background-color: #cc0000;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+        }
+        
+        .btn-red:active {
+            transform: translateY(0);
+        }
+        
+        .btn-red:disabled {
+            background-color: #ff9999;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Form controls with red border */
+        .form-control:focus {
+            border-color: red;
+            box-shadow: 0 0 0 0.25rem rgba(255, 0, 0, 0.25);
+        }
+        
+        .teacher-info {
+            background-color: #fff0f0;
+            border: 2px solid red;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .result-box {
+            background-color: #ffeeee;
+            border: 2px solid red;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 100px;
+            text-align: center;
+        }
+        
+        .step-badge {
+            background-color: red;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 576px) {
+            .card-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .result-box {
+                font-size: 1.2rem;
+                padding: 15px;
+            }
+            
+            .teacher-info {
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Animation for result */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1><i class="bi bi-pencil-square"></i> Evaluate Your Teacher</h1>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Step 1: Teacher Name -->
+                <div class="text-center">
+                    <span class="step-badge">Step 1</span>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="teacherNameInput" class="form-label fw-bold">
+                        <i class="bi bi-person"></i> Teacher's Name
+                    </label>
+                    <input type="text" class="form-control" id="teacherNameInput" 
+                           placeholder="Enter teacher's name">
+                </div>
+
+             
+                <button class="btn btn-red mb-4" id="setTeacherBtn">
+                    <i class="bi bi-check-circle"></i> Set Teacher
+                </button>
+
+              
+                <div id="teacherDisplay" class="teacher-info text-center">
+                    <i class="bi bi-person-badge"></i> <span id="teacherName">Not selected yet</span>
+                </div>
+
+                
+                <div class="text-center mt-4">
+                    <span class="step-badge">Step 2</span>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="scoreInput" class="form-label fw-bold">
+                        <i class="bi bi-star"></i> Score (0-100)
+                    </label>
+                    <input type="number" class="form-control" id="scoreInput" 
+                           placeholder="Enter score" min="0" max="100" disabled>
+                </div>
+
+                <!-- button nga red para sa evaluate -->
+                <button class="btn btn-red" id="evaluateBtn" disabled>
+                    <i class="bi bi-check2-circle"></i> Evaluate
+                </button>
+
+                <!-- display ang result -->
+                <div id="result" class="result-box">
+                    <i class="bi bi-chat-dots"></i> Waiting for evaluation...
+                </div>
+                
+                <!-- mga instruction -->
+                <div class="text-muted mt-3 small text-center">
+                    <i class="bi bi-info-circle"></i> 
+                    Score 50 and below = "Mahina ka" | Score 51 and above = "Nice ya"
+                </div>
+            </div>
+            
+            <div class="card-footer bg-light p-3 text-center">
+                <small class="text-muted">
+                    <i class="bi bi-hand-index-thumb"></i> All buttons are red!
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Get all elements
+        const teacherInput = document.getElementById('teacherNameInput');
+        const setTeacherBtn = document.getElementById('setTeacherBtn');
+        const teacherDisplay = document.getElementById('teacherDisplay');
+        const teacherNameSpan = document.getElementById('teacherName');
+        const scoreInput = document.getElementById('scoreInput');
+        const evaluateBtn = document.getElementById('evaluateBtn');
+        const resultDiv = document.getElementById('result');
+
+        // Store teacher name
+        let currentTeacher = "";
+
+        // 
+        setTeacherBtn.addEventListener('click', function() {
+            const teacherName = teacherInput.value.trim();
+            
+            if (teacherName === "") {
+                showAlert("Please enter a teacher's name!", "warning");
+                teacherInput.classList.add('is-invalid');
+                return;
+            }
+
+
+            teacherInput.classList.remove('is-invalid');
+
+
+            currentTeacher = teacherName;
+            teacherNameSpan.textContent = teacherName;
+            
+
+            scoreInput.disabled = false;
+            evaluateBtn.disabled = false;
+            
+
+            resultDiv.innerHTML = '<i class="bi bi-check-circle"></i> Ready to evaluate...';
+            resultDiv.style.color = "black";
+            resultDiv.classList.add('fade-in');
+
+            teacherInput.value = "";
+            
+
+            showAlert(`Teacher "${teacherName}" has been set! Now enter the score.`, "success");
+            
+
+            scoreInput.focus();
+            
+
+            setTimeout(() => {
+                resultDiv.classList.remove('fade-in');
+            }, 500);
+        });
+
+        // Evaluate Button Click
+        evaluateBtn.addEventListener('click', function() {
+            // Check if teacher is selected
+            if (!currentTeacher) {
+                resultDiv.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Please set a teacher first!';
+                resultDiv.style.color = "red";
+                resultDiv.classList.add('fade-in');
+                setTimeout(() => resultDiv.classList.remove('fade-in'), 500);
+                return;
+            }
+
+            // Get the score
+            const score = parseInt(scoreInput.value, 10);
+            
+            // Check if score is valid
+            if (isNaN(score)) {
+                resultDiv.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Please enter a number!';
+                resultDiv.style.color = "red";
+                resultDiv.classList.add('fade-in');
+                scoreInput.classList.add('is-invalid');
+                setTimeout(() => resultDiv.classList.remove('fade-in'), 500);
+                return;
+            }
+
+            // Check if score is within range
+            if (score < 0 || score > 100) {
+                resultDiv.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Please enter score between 0-100!';
+                resultDiv.style.color = "red";
+                resultDiv.classList.add('fade-in');
+                scoreInput.classList.add('is-invalid');
+                setTimeout(() => resultDiv.classList.remove('fade-in'), 500);
+                return;
+            }
+
+            // Remove invalid class
+            scoreInput.classList.remove('is-invalid');
+
+            // THE LOGIC: 50 below vs 51 above (with teacher's name)
+            let message = "";
+            let icon = "";
+            if (score <= 50) {
+                message = `${currentTeacher}: Mahina ka`;
+                icon = '<i class="bi bi-emoji-frown"></i>';
+                resultDiv.style.color = "red";
+            } else {
+                message = `${currentTeacher}: Nice ya`;
+                icon = '<i class="bi bi-emoji-smile"></i>';
+                resultDiv.style.color = "green";
+            }
+
+            // Display the result with animation
+            resultDiv.innerHTML = `${icon} ${message}`;
+            resultDiv.classList.add('fade-in');
+            
+            // Clear score input for next evaluation
+            scoreInput.value = "";
+            
+            // Remove animation class
+            setTimeout(() => {
+                resultDiv.classList.remove('fade-in');
+            }, 500);
+            
+            // Show score summary
+            console.log(`Score entered: ${score}`);
+        });
+
+        // Helper function to show alerts
+        function showAlert(message, type) {
+            // Create temporary alert div
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            alertDiv.style.zIndex = "9999";
+            alertDiv.style.maxWidth = "90%";
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Remove alert after 3 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Allow Enter key in teacher input
+        teacherInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                setTeacherBtn.click();
+            }
+        });
+
+        // Allow Enter key in score input
+        scoreInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && !evaluateBtn.disabled) {
+                event.preventDefault();
+                evaluateBtn.click();
+            }
+        });
+
+        // Reset validation when typing
+        teacherInput.addEventListener('input', function() {
+            teacherInput.classList.remove('is-invalid');
+        });
+
+        scoreInput.addEventListener('input', function() {
+            scoreInput.classList.remove('is-invalid');
+        });
+
+        // Optional: Clear button to reset everything
+        const resetBtn = document.createElement('button');
+        resetBtn.className = 'btn btn-red mt-3';
+        resetBtn.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i> Reset';
+        resetBtn.style.backgroundColor = '#dc3545';
+        resetBtn.onclick = function() {
+            if (confirm('Reset all fields?')) {
+                currentTeacher = "";
+                teacherNameSpan.textContent = "Not selected yet";
+                teacherInput.value = "";
+                scoreInput.value = "";
+                scoreInput.disabled = true;
+                evaluateBtn.disabled = true;
+                resultDiv.innerHTML = '<i class="bi bi-chat-dots"></i> Waiting for evaluation...';
+                resultDiv.style.color = "black";
+                teacherInput.classList.remove('is-invalid');
+                scoreInput.classList.remove('is-invalid');
+            }
+        };
+        
+        // Add reset button after evaluate button
+        evaluateBtn.parentNode.insertBefore(resetBtn, evaluateBtn.nextSibling);
+
+    </script>
+</body>
+</html>
